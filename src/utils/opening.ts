@@ -1,8 +1,9 @@
+import { getCity } from '../data/cities'
 import type { Cafe } from '../types/cafe'
 
-export function isCafeOpen(cafe: Pick<Cafe, 'openingHours'>, date = new Date()): boolean {
+export function isCafeOpen(cafe: Pick<Cafe, 'openingHours' | 'cityId'>, date = new Date()): boolean {
   const timeParts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Ho_Chi_Minh',
+    timeZone: getCity(cafe.cityId).timeZone,
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',

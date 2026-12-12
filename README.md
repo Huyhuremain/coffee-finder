@@ -7,7 +7,7 @@
 
 An open-source web app for finding coffee shops: search, filter, browse on a map and save favorites.
 
-> **Status: working frontend demo.** There is no backend yet. The 27 cafes are fictional, changes are stored only in your browser, and the interface is in Vietnamese. The project is open for anyone to fork and continue; see the [roadmap](ROADMAP.md).
+> **Status: working frontend demo.** There is no backend yet. The 27 cafes are fictional and changes are stored only in your browser. The project is open for anyone to fork and continue; see the [roadmap](ROADMAP.md).
 
 ![Home page](docs/images/home.png)
 
@@ -22,12 +22,15 @@ An open-source web app for finding coffee shops: search, filter, browse on a map
 
 ## Features
 
-- Search by name, district, city or address, with or without Vietnamese accents
+- English by default, with Vietnamese included and [more languages easy to add](CONTRIBUTING.md#adding-a-language)
+- Opening hours in each city's time zone, prices in its currency, and distances in kilometers or miles
+- Search by name, district, city or address, with or without accents
 - Filter by city, radius, rating and open now; sort by distance, rating or popularity
 - List and map views (Leaflet + OpenStreetMap)
 - Distance from your location, calculated in the browser; coordinates are never sent to an app server
 - Cafe pages with opening hours, prices, amenities and a map
 - Favorites saved in the browser
+- Works with keyboards, screen readers, phones and right-to-left languages
 - Demo admin area for editing cafes and site content (development mode only)
 
 ## Getting started
@@ -53,7 +56,7 @@ Open <http://localhost:5173>. The admin area is at <http://localhost:5173/admin>
 
 ## Tech stack
 
-React 19, TypeScript, Vite, Tailwind CSS 3, React Router 7, Leaflet, Vitest and Testing Library.
+React 19, TypeScript, Vite, Tailwind CSS 3, React Router 7, i18next, Leaflet, Vitest and Testing Library.
 
 ## Before you deploy
 

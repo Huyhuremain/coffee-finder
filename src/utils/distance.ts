@@ -18,9 +18,3 @@ export function haversineDistance(from: Coordinates, to: Coordinates): number {
 
   return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
-
-export function formatDistance(distance?: number): string {
-  if (distance === undefined) return 'Chưa xác định'
-  if (distance < 1) return `${Math.round(distance * 1000)} m`
-  return `${distance.toFixed(1)} km`
-}

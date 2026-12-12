@@ -1,12 +1,12 @@
+import { isCityId } from '../data/cities'
 import { mockCafes } from '../data/mockCafes'
-import type { Cafe, CafeFilters, CafeWithDistance, Coordinates } from '../types/cafe'
+import { amenities as amenityIds, defaultFilters, type Cafe, type CafeFilters, type CafeWithDistance, type Coordinates } from '../types/cafe'
 import { filterAndSortCafes } from '../utils/filterCafes'
 import { getCafeTrendScore, getWeightedRating } from '../utils/ranking'
 import type { CafeRepository } from './CafeRepository'
 
-export const CAFES_STORAGE_KEY = 'coffee-finder:cafes:v1'
-const cities = new Set(['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng'])
-const amenities = new Set(['Wi-Fi', 'Ổ điện', 'Máy lạnh', 'Chỗ đỗ xe', 'Ngoài trời', 'Yên tĩnh', 'Pet friendly'])
+export const CAFES_STORAGE_KEY = 'coffee-finder:cafes:v2'
+const amenities = new Set<string>(amenityIds)
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/
 
 function isMetric(value: unknown): value is Cafe['trend7d'] {
@@ -22,7 +22,7 @@ export function isValidCafe(value: unknown): value is Cafe {
   return typeof cafe.id === 'string' && cafe.id.trim().length > 0
     && typeof cafe.name === 'string' && cafe.name.trim().length > 0
     && typeof cafe.description === 'string' && cafe.description.trim().length > 0
-    && typeof cafe.city === 'string' && cities.has(cafe.city)
+    && typeof cafe.cityId === 'string' && isCityId(cafe.cityId)
     && typeof cafe.district === 'string' && cafe.district.trim().length > 0
     && typeof cafe.address === 'string' && cafe.address.trim().length > 0
     && typeof cafe.latitude === 'number' && cafe.latitude >= -90 && cafe.latitude <= 90
@@ -31,7 +31,7 @@ export function isValidCafe(value: unknown): value is Cafe {
     && Number.isInteger(cafe.reviewCount) && Number(cafe.reviewCount) >= 0
     && Array.isArray(cafe.images) && cafe.images.length > 0 && cafe.images.every((image) => typeof image === 'string' && image.length > 0)
     && !!hours && typeof hours.open === 'string' && timePattern.test(hours.open) && typeof hours.close === 'string' && timePattern.test(hours.close)
-    && typeof cafe.priceRange === 'string' && cafe.priceRange.trim().length > 0
+    && typeof cafe.priceMin === 'number' && cafe.priceMin >= 0 && typeof cafe.priceMax === 'number' && cafe.priceMax >= cafe.priceMin
     && Array.isArray(cafe.amenities) && cafe.amenities.every((item) => typeof item === 'string' && amenities.has(item))
     && typeof cafe.popularityScore === 'number' && cafe.popularityScore >= 0
     && isMetric(cafe.trend7d) && isMetric(cafe.trend30d)
@@ -62,7 +62,7 @@ function readStoredCafes(): Cafe[] {
 }
 
 function writeStoredCafes(cafes: Cafe[]): void {
-  if (!cafes.every(isValidCafe)) throw new Error('Dữ liệu quán không hợp lệ.')
+  if (!cafes.every(isValidCafe)) throw new Error('Invalid cafe data.')
   localStorage.setItem(CAFES_STORAGE_KEY, JSON.stringify(cafes))
 }
 
@@ -82,7 +82,7 @@ export class MockCafeRepository implements CafeRepository {
   async getNearbyCafes(location: Coordinates, limit = 6): Promise<CafeWithDistance[]> {
     return filterAndSortCafes(
       readStoredCafes(),
-      { query: '', city: 'all', radius: 'all', minRating: 0, openNow: false, sortBy: 'nearest' },
+      { ...defaultFilters, sortBy: 'nearest' },
       location,
     ).slice(0, limit)
   }
@@ -99,13 +99,13 @@ export class MockCafeRepository implements CafeRepository {
 
   async createCafe(cafe: Cafe): Promise<void> {
     const cafes = readStoredCafes()
-    if (cafes.some((item) => item.id === cafe.id)) throw new Error('ID quán đã tồn tại.')
+    if (cafes.some((item) => item.id === cafe.id)) throw new Error('Cafe ID already exists.')
     writeStoredCafes([...cafes, cafe])
   }
 
   async updateCafe(cafe: Cafe): Promise<void> {
     const cafes = readStoredCafes()
-    if (!cafes.some((item) => item.id === cafe.id)) throw new Error('Không tìm thấy quán cần sửa.')
+    if (!cafes.some((item) => item.id === cafe.id)) throw new Error('Cafe not found.')
     writeStoredCafes(cafes.map((item) => item.id === cafe.id ? cafe : item))
   }
 

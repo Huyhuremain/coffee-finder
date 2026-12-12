@@ -1,10 +1,14 @@
+/** Lowercases and removes Latin accents, so "sao paulo" matches "São Paulo". Other scripts are kept. */
 export function normalizeText(value: string): string {
   return value
+    .toLowerCase()
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[̀-ͯ]/g, '')
+    .normalize('NFC')
     .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLocaleLowerCase('vi')
+    .replace(/ł/g, 'l')
+    .replace(/ø/g, 'o')
+    .replace(/ß/g, 'ss')
     .replace(/\s+/g, ' ')
     .trim()
 }

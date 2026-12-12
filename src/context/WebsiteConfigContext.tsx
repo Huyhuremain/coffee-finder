@@ -13,37 +13,30 @@ export interface WebsiteConfig {
   footer: { description: string; ctaLabel: string }
 }
 
-export const WEBSITE_CONFIG_STORAGE_KEY = 'coffee-finder:website-config:v1'
+export const WEBSITE_CONFIG_STORAGE_KEY = 'coffee-finder:website-config:v2'
+/** Empty text means: use the translated text for the visitor's language. */
 export const defaultWebsiteConfig: WebsiteConfig = {
   siteName: 'Coffee Finder',
   logoUrl: '',
   theme: 'coffee',
-  hero: {
-    eyebrow: 'Một nơi hợp gu, ngay trong tầm mắt',
-    title: 'Tìm quán cà phê cho nhịp riêng của bạn.',
-    description: 'Từ góc làm việc yên tĩnh đến khoảng sân đầy nắng — tìm kiếm, lọc và lưu lại không gian phù hợp chỉ trong vài chạm.',
-    searchPlaceholder: 'Tên quán, quận hoặc thành phố...',
-  },
+  hero: { eyebrow: '', title: '', description: '', searchPlaceholder: '' },
   sections: {
-    nearby: { title: 'Quanh bạn lúc này', description: 'Các quán gần vị trí tham chiếu, sắp xếp theo khoảng cách đường chim bay.', visible: true },
-    topRated: { title: 'Điểm số đáng tin cậy', description: 'Xếp hạng có trọng số cân bằng giữa số sao và số lượng đánh giá minh họa.', visible: true },
-    trending: { title: 'Đang được chú ý', description: 'Tính từ lượt xem, lượt lưu và mức tăng quan tâm trong bộ dữ liệu demo.', visible: true },
+    nearby: { title: '', description: '', visible: true },
+    topRated: { title: '', description: '', visible: true },
+    trending: { title: '', description: '', visible: true },
   },
   sectionOrder: ['nearby', 'topRated', 'trending'],
-  footer: {
-    description: 'Khám phá không gian phù hợp với nhịp của bạn. Toàn bộ quán, đánh giá và xu hướng đều là dữ liệu minh họa.',
-    ctaLabel: 'Khám phá quán',
-  },
+  footer: { description: '', ctaLabel: '' },
 }
 
 const themes = new Set<ThemeName>(['coffee', 'forest', 'terracotta'])
 const sectionIds = new Set<HomeSectionId>(['nearby', 'topRated', 'trending'])
-const isText = (value: unknown, allowEmpty = false) => typeof value === 'string' && (allowEmpty || value.trim().length > 0)
+const isText = (value: unknown) => typeof value === 'string'
 
 export function isValidWebsiteConfig(value: unknown): value is WebsiteConfig {
   if (!value || typeof value !== 'object') return false
   const config = value as WebsiteConfig
-  if (!isText(config.siteName) || !isText(config.logoUrl, true) || !themes.has(config.theme)) return false
+  if (!isText(config.siteName) || !config.siteName.trim() || !isText(config.logoUrl) || !themes.has(config.theme)) return false
   if (!config.hero || !isText(config.hero.eyebrow) || !isText(config.hero.title) || !isText(config.hero.description) || !isText(config.hero.searchPlaceholder)) return false
   if (!config.footer || !isText(config.footer.description) || !isText(config.footer.ctaLabel)) return false
   if (!Array.isArray(config.sectionOrder) || config.sectionOrder.length !== 3 || new Set(config.sectionOrder).size !== 3 || !config.sectionOrder.every((id) => sectionIds.has(id))) return false
@@ -80,7 +73,7 @@ export function WebsiteConfigProvider({ children }: { children: ReactNode }) {
   }, [config.theme])
 
   const saveConfig = useCallback((next: WebsiteConfig) => {
-    if (!isValidWebsiteConfig(next)) throw new Error('Cấu hình website chưa hợp lệ.')
+    if (!isValidWebsiteConfig(next)) throw new Error('Invalid website settings.')
     localStorage.setItem(WEBSITE_CONFIG_STORAGE_KEY, JSON.stringify(next))
     setConfig(next)
   }, [])

@@ -1,4 +1,5 @@
 import type { Cafe, CafeFilters, CafeWithDistance, Coordinates } from '../types/cafe'
+import { getCitySearchText } from '../data/cities'
 import { haversineDistance } from './distance'
 import { isCafeOpen } from './opening'
 import { getWeightedRating } from './ranking'
@@ -20,10 +21,10 @@ export function filterAndSortCafes(
         : undefined,
     }))
     .filter((cafe) => {
-      const searchable = normalizeText(`${cafe.name} ${cafe.district} ${cafe.city} ${cafe.address}`)
+      const searchable = normalizeText(`${cafe.name} ${cafe.district} ${getCitySearchText(cafe.cityId)} ${cafe.address}`)
       return (
         (!query || searchable.includes(query)) &&
-        (filters.city === 'all' || cafe.city === filters.city) &&
+        (filters.cityId === 'all' || cafe.cityId === filters.cityId) &&
         cafe.rating >= filters.minRating &&
         (!filters.openNow || isCafeOpen(cafe, now)) &&
         (filters.radius === 'all' || (cafe.distance !== undefined && cafe.distance <= filters.radius))

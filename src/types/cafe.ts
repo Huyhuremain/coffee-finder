@@ -1,6 +1,5 @@
-export type City = 'Hà Nội' | 'TP. Hồ Chí Minh' | 'Đà Nẵng'
-
-export type Amenity = 'Wi-Fi' | 'Ổ điện' | 'Máy lạnh' | 'Chỗ đỗ xe' | 'Ngoài trời' | 'Yên tĩnh' | 'Pet friendly'
+export const amenities = ['wifi', 'power', 'airConditioning', 'parking', 'outdoor', 'quiet', 'petFriendly'] as const
+export type Amenity = (typeof amenities)[number]
 
 export interface Coordinates {
   latitude: number
@@ -17,7 +16,8 @@ export interface Cafe {
   id: string
   name: string
   description: string
-  city: City
+  /** ID of a city in src/data/cities.ts. */
+  cityId: string
   district: string
   address: string
   latitude: number
@@ -25,8 +25,11 @@ export interface Cafe {
   rating: number
   reviewCount: number
   images: string[]
+  /** 24-hour HH:mm in the time zone of the city. */
   openingHours: { open: string; close: string }
-  priceRange: string
+  /** Prices are in the currency of the city. */
+  priceMin: number
+  priceMax: number
   amenities: Amenity[]
   popularityScore: number
   trend7d: TrendMetrics
@@ -38,12 +41,13 @@ export interface CafeWithDistance extends Cafe {
 }
 
 export type SortOption = 'nearest' | 'rating' | 'popular'
-export type RadiusOption = 1 | 3 | 5 | 10 | 'all'
 
 export interface CafeFilters {
   query: string
-  city: City | 'all'
-  radius: RadiusOption
+  /** A city ID or 'all'. */
+  cityId: string
+  /** Kilometers. */
+  radius: number | 'all'
   minRating: 0 | 4 | 4.5
   openNow: boolean
   sortBy: SortOption
@@ -51,7 +55,7 @@ export interface CafeFilters {
 
 export const defaultFilters: CafeFilters = {
   query: '',
-  city: 'all',
+  cityId: 'all',
   radius: 'all',
   minRating: 0,
   openNow: false,

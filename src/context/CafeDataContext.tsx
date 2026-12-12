@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { cafeRepository } from '../services/MockCafeRepository'
-import type { Cafe, CafeFilters, CafeWithDistance, Coordinates } from '../types/cafe'
+import { defaultFilters, type Cafe, type CafeFilters, type CafeWithDistance, type Coordinates } from '../types/cafe'
 import { filterAndSortCafes } from '../utils/filterCafes'
 import { getCafeTrendScore, getWeightedRating } from '../utils/ranking'
 
@@ -52,7 +52,7 @@ export function CafeDataProvider({ children }: { children: ReactNode }) {
     loading,
     getCafeById: (id) => cafes.find((cafe) => cafe.id === id),
     searchCafes: (filters, location) => filterAndSortCafes(cafes, filters, location),
-    getNearbyCafes: (location, limit = 6) => filterAndSortCafes(cafes, { query: '', city: 'all', radius: 'all', minRating: 0, openNow: false, sortBy: 'nearest' }, location).slice(0, limit),
+    getNearbyCafes: (location, limit = 6) => filterAndSortCafes(cafes, { ...defaultFilters, sortBy: 'nearest' }, location).slice(0, limit),
     getTopRatedCafes: (limit = 6) => [...cafes].sort((a, b) => getWeightedRating(b) - getWeightedRating(a)).slice(0, limit),
     getTrendingCafes: (period, limit = 6) => [...cafes].sort((a, b) => getCafeTrendScore(b, period) - getCafeTrendScore(a, period)).slice(0, limit),
     createCafe,

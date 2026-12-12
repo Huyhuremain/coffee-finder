@@ -2,23 +2,25 @@
 
 What is left to turn this demo into a production-ready product. **Every open item is free to take**: open an issue to say you are working on it.
 
-The goal is an app that anyone can deploy for their own region and configure without changing code. Detailed design notes are in [PRODUCTION_PLAN.md](PRODUCTION_PLAN.md) (Vietnamese).
+The goal is an app that anyone can deploy for their own region and configure without changing code. Design notes are in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Good first issues
 
+- [ ] Translate the interface into another language ([how to](CONTRIBUTING.md#adding-a-language))
 - [ ] Keep Explore filters in the URL so results can be shared and the Back button works
 - [ ] Show an error with a retry button when cafes fail to load (`CafeDataContext`, `ExplorePage`)
 - [ ] Add an error boundary so one crash does not blank the whole page
-- [ ] Load pages and the map on demand with `React.lazy`; everything is in one bundle of about 480 KB
+- [ ] Load pages and the map on demand with `React.lazy`; everything is in one bundle of about 560 KB
 - [ ] Add a favicon and a separate page title for each route
 - [ ] Make the map tile URL configurable
 - [ ] Add single-page-app fallback configuration for common hosts
 
 ## 1. Use it anywhere
 
-- [ ] Move interface text into translation files, with English and Vietnamese included
-- [ ] Replace the fixed city and amenity lists with data
-- [ ] Support other time zones, currencies and distance units
+- [x] Interface text in translation files, with English and Vietnamese included
+- [x] Time zones, currencies and distance units
+- [ ] Manage cities and amenities in the admin area instead of in code
+- [ ] Load only the active language instead of all of them
 
 ## 2. Real data
 

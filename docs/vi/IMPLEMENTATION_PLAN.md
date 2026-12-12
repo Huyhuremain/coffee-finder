@@ -1,6 +1,6 @@
 # Coffee Finder V1.0 — Implementation Plan
 
-> Tài liệu lịch sử: kế hoạch ban đầu của bản demo, có thể không còn khớp với code. Xem [CONTRIBUTING.md](CONTRIBUTING.md) và [ROADMAP.md](ROADMAP.md).
+> Tài liệu lịch sử: kế hoạch ban đầu của bản demo, có thể không còn khớp với code. Xem [CONTRIBUTING.md](../../CONTRIBUTING.md) và [ROADMAP.md](../../ROADMAP.md).
 
 ## Mục tiêu
 

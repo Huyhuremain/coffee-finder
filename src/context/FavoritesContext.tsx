@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useCafeData } from './CafeDataContext'
 import { useToast } from './ToastContext'
 
@@ -36,7 +37,7 @@ export function writeFavoriteIds(ids: string[]): boolean {
 interface FavoritesContextValue {
   favoriteIds: string[]
   isFavorite: (id: string) => boolean
-  toggleFavorite: (id: string, name?: string) => void
+  toggleFavorite: (id: string, name: string) => void
   clearFavorites: () => void
 }
 
@@ -45,6 +46,7 @@ const FavoritesContext = createContext<FavoritesContextValue | undefined>(undefi
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [favoriteIds, setFavoriteIds] = useState<string[]>(readFavoriteIds)
   const { showToast } = useToast()
+  const { t } = useTranslation()
   const { cafes, loading } = useCafeData()
 
   useEffect(() => {
@@ -59,13 +61,13 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer)
   }, [cafes, loading])
 
-  const toggleFavorite = useCallback((id: string, name = 'Quán') => {
+  const toggleFavorite = useCallback((id: string, name: string) => {
     const exists = favoriteIds.includes(id)
     const next = exists ? favoriteIds.filter((item) => item !== id) : [...favoriteIds, id]
     const persisted = writeFavoriteIds(next)
     setFavoriteIds(next)
-    showToast(persisted ? (exists ? `Đã bỏ ${name} khỏi yêu thích` : `Đã lưu ${name} vào yêu thích`) : 'Không thể lưu vào trình duyệt. Thay đổi chỉ có hiệu lực trong phiên này.', persisted ? 'success' : 'info')
-  }, [favoriteIds, showToast])
+    showToast(persisted ? t(exists ? 'favorites.removed' : 'favorites.added', { name }) : t('favorites.notPersisted'), persisted ? 'success' : 'info')
+  }, [favoriteIds, showToast, t])
 
   const clearFavorites = useCallback(() => {
     localStorage.removeItem(FAVORITES_STORAGE_KEY)

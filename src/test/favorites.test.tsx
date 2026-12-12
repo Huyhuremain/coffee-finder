@@ -17,7 +17,7 @@ describe('favorites', () => {
   beforeEach(() => localStorage.clear())
   afterEach(() => vi.restoreAllMocks())
 
-  it('thêm, xóa và không tạo bản ghi trùng', () => {
+  it('adds and removes without duplicates', () => {
     renderFavorites()
     fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
     expect(screen.getByLabelText('favorites')).toHaveTextContent('hn-amber')
@@ -27,7 +27,7 @@ describe('favorites', () => {
     expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)!)).toEqual([])
   })
 
-  it('khôi phục dữ liệu hợp lệ và bỏ ID trùng/hỏng', () => {
+  it('restores valid data and drops duplicate or broken IDs', () => {
     expect(parseFavoriteIds('["a","a","b"]')).toEqual(['a', 'b'])
     expect(parseFavoriteIds('not-json')).toEqual([])
     localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(['hn-amber']))
@@ -35,7 +35,7 @@ describe('favorites', () => {
     expect(screen.getByLabelText('favorites')).toHaveTextContent('hn-amber')
   })
 
-  it('loại ID không còn trong dữ liệu quán', async () => {
+  it('drops IDs of cafes that no longer exist', async () => {
     localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(['hn-amber', 'missing-cafe']))
     renderFavorites()
     await waitFor(() => expect(screen.getByLabelText('favorites')).toHaveTextContent('hn-amber'))
@@ -43,7 +43,7 @@ describe('favorites', () => {
     expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)!)).toEqual(['hn-amber'])
   })
 
-  it('không crash khi LocalStorage không khả dụng', () => {
+  it('works when localStorage is unavailable', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked') })
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
     renderFavorites()

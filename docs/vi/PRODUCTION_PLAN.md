@@ -2,7 +2,7 @@
 
 > Cập nhật: 04/12/2026
 
-> **Trạng thái:** đây là bản thiết kế **đề xuất** cho ai muốn phát triển tiếp, không phải cam kết hay lịch phát hành. Danh sách việc đang chờ người làm nằm ở [ROADMAP.md](ROADMAP.md).
+> **Trạng thái:** đây là bản thiết kế **đề xuất** cho ai muốn phát triển tiếp, không phải cam kết hay lịch phát hành. Danh sách việc đang chờ người làm nằm ở [ROADMAP.md](../../ROADMAP.md).
 
 **Mục tiêu:** Coffee Finder là một **sản phẩm dùng chung**. Bất kỳ ai, ở bất kỳ quốc gia nào, với bất kỳ ngôn ngữ nào cũng có thể tự deploy một bản của riêng mình, rồi cấu hình tên, thương hiệu, thành phố, ngôn ngữ, tiền tệ và nhà cung cấp dịch vụ **mà không phải sửa code**.
 
@@ -21,6 +21,8 @@
 ## 1. Khoảng cách đến một sản phẩm dùng chung
 
 ### 1.1 Những chỗ đang gắn cứng theo Việt Nam / theo demo
+
+> Cập nhật 12/12/2026: phần lớn bảng này đã được xử lý (ngôn ngữ, múi giờ, tiền tệ, đơn vị, thành phố mẫu, bố cục RTL). Phần còn lại nằm trong ROADMAP.
 
 | Chỗ gắn cứng | Vị trí | Cần thay bằng |
 |---|---|---|

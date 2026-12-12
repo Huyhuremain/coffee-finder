@@ -7,7 +7,7 @@ import { ToastProvider, useToast } from '../context/ToastContext'
 
 function TwoToasts() {
   const { showToast } = useToast()
-  return <button onClick={() => { showToast('Một'); showToast('Hai') }}>show</button>
+  return <button onClick={() => { showToast('First'); showToast('Second') }}>show</button>
 }
 
 function Toggle() {
@@ -18,20 +18,20 @@ function Toggle() {
 describe('toast', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  it('hai toast tạo cùng một mili giây được đóng độc lập', () => {
+  it('closes toasts created in the same millisecond independently', () => {
     vi.spyOn(Date, 'now').mockReturnValue(1)
     render(<ToastProvider><TwoToasts /></ToastProvider>)
     fireEvent.click(screen.getByRole('button', { name: 'show' }))
-    fireEvent.click(screen.getAllByRole('button', { name: 'Đóng thông báo' })[0])
-    expect(screen.queryByText('Một')).not.toBeInTheDocument()
-    expect(screen.getByText('Hai')).toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Close notification' })[0])
+    expect(screen.queryByText('First')).not.toBeInTheDocument()
+    expect(screen.getByText('Second')).toBeInTheDocument()
   })
 
-  it('bật/tắt yêu thích chỉ hiện một toast trong StrictMode', () => {
+  it('shows one toast per favorite change in StrictMode', () => {
     render(<StrictMode><ToastProvider><CafeDataProvider><FavoritesProvider><Toggle /></FavoritesProvider></CafeDataProvider></ToastProvider></StrictMode>)
     fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
-    expect(screen.getAllByText('Đã lưu Amber vào yêu thích')).toHaveLength(1)
+    expect(screen.getAllByText('Amber added to favorites')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
-    expect(screen.getAllByText('Đã bỏ Amber khỏi yêu thích')).toHaveLength(1)
+    expect(screen.getAllByText('Amber removed from favorites')).toHaveLength(1)
   })
 })

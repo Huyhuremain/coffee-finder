@@ -1,84 +1,80 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
-import type { City, Coordinates } from '../types/cafe'
-import { haversineDistance } from '../utils/distance'
+import { useTranslation } from 'react-i18next'
+import { cities, getCity, getCityName } from '../data/cities'
+import type { Coordinates } from '../types/cafe'
 import { useToast } from './ToastContext'
 
-export const demoCityCoordinates: Record<City, Coordinates> = {
-  'Hà Nội': { latitude: 21.0285, longitude: 105.8542 },
-  'TP. Hồ Chí Minh': { latitude: 10.7769, longitude: 106.7009 },
-  'Đà Nẵng': { latitude: 16.0544, longitude: 108.2022 },
-}
-
-export function isFarFromDemoCities(location: Coordinates, maxDistanceKm = 50): boolean {
-  return Object.values(demoCityCoordinates).every((city) => haversineDistance(location, city) > maxDistanceKm)
-}
+type LocationError = 'unsupported' | 'unavailable'
 
 interface LocationContextValue {
-  location?: Coordinates
-  selectedCity: City
-  locationLabel: string
+  location: Coordinates
+  /** Undefined while the visitor's own location is in use. */
+  selectedCityId?: string
   isUsingCurrentLocation: boolean
   locating: boolean
-  locationError?: string
+  locationError?: LocationError
   requestLocation: () => Promise<boolean>
-  selectDemoCity: (city: City) => void
+  selectCity: (id: string) => void
 }
 
 const LocationContext = createContext<LocationContextValue | undefined>(undefined)
 
+/** Rejects with a LocationError code as the message. */
 export function getBrowserLocation(geolocation: Geolocation | undefined): Promise<Coordinates> {
   return new Promise((resolve, reject) => {
     if (!geolocation) {
-      reject(new Error('Trình duyệt này không hỗ trợ định vị.'))
+      reject(new Error('unsupported' satisfies LocationError))
       return
     }
     geolocation.getCurrentPosition(
       (position) => resolve({ latitude: position.coords.latitude, longitude: position.coords.longitude }),
-      () => reject(new Error('Không thể lấy vị trí. Hãy cấp quyền GPS hoặc chọn khu vực demo.')),
+      () => reject(new Error('unavailable' satisfies LocationError)),
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 },
     )
   })
 }
 
 export function LocationProvider({ children }: { children: ReactNode }) {
-  const [location, setLocation] = useState<Coordinates>(demoCityCoordinates['Hà Nội'])
-  const [selectedCity, setSelectedCity] = useState<City>('Hà Nội')
-  const [locationLabel, setLocationLabel] = useState('Trung tâm Hà Nội (demo)')
-  const [isUsingCurrentLocation, setIsUsingCurrentLocation] = useState(false)
+  const [currentLocation, setCurrentLocation] = useState<Coordinates>()
+  const [cityId, setCityId] = useState(cities[0].id)
   const [locating, setLocating] = useState(false)
-  const [locationError, setLocationError] = useState<string>()
+  const [locationError, setLocationError] = useState<LocationError>()
   const { showToast } = useToast()
+  const { t, i18n } = useTranslation()
 
-  const selectDemoCity = useCallback((city: City) => {
-    setSelectedCity(city)
-    setLocation(demoCityCoordinates[city])
-    setLocationLabel(`${city} (demo)`)
-    setIsUsingCurrentLocation(false)
+  const selectCity = useCallback((id: string) => {
+    setCityId(id)
+    setCurrentLocation(undefined)
     setLocationError(undefined)
-    showToast(`Đã chuyển khu vực sang ${city}`)
-  }, [showToast])
+    showToast(t('location.switched', { city: getCityName(id, i18n.language) }))
+  }, [showToast, t, i18n])
 
   const requestLocation = useCallback(async () => {
     setLocating(true)
     setLocationError(undefined)
     try {
-      const coordinates = await getBrowserLocation(navigator.geolocation)
-      setLocation(coordinates)
-      setLocationLabel('Vị trí hiện tại của bạn')
-      setIsUsingCurrentLocation(true)
-      showToast('Đã cập nhật vị trí. Tọa độ chỉ được xử lý trong trình duyệt.', 'success')
+      setCurrentLocation(await getBrowserLocation(navigator.geolocation))
+      showToast(t('location.updated'), 'success')
       return true
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Không thể lấy vị trí.'
-      setLocationError(message)
-      showToast(message)
+      const code: LocationError = error instanceof Error && error.message === 'unsupported' ? 'unsupported' : 'unavailable'
+      setLocationError(code)
+      showToast(t(`location.${code}`))
       return false
     } finally {
       setLocating(false)
     }
-  }, [showToast])
+  }, [showToast, t])
 
-  const value = useMemo(() => ({ location, selectedCity, locationLabel, isUsingCurrentLocation, locating, locationError, requestLocation, selectDemoCity }), [location, selectedCity, locationLabel, isUsingCurrentLocation, locating, locationError, requestLocation, selectDemoCity])
+  const value = useMemo<LocationContextValue>(() => ({
+    location: currentLocation ?? getCity(cityId),
+    selectedCityId: currentLocation ? undefined : cityId,
+    isUsingCurrentLocation: currentLocation !== undefined,
+    locating,
+    locationError,
+    requestLocation,
+    selectCity,
+  }), [currentLocation, cityId, locating, locationError, requestLocation, selectCity])
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>
 }
 

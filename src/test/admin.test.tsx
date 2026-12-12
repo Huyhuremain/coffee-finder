@@ -12,14 +12,14 @@ import { CAFES_STORAGE_KEY, MockCafeRepository } from '../services/MockCafeRepos
 afterEach(() => vi.restoreAllMocks())
 
 describe('Cafe repository', () => {
-  it('CRUD và reset qua LocalStorage mà không sửa seed', async () => {
+  it('creates, updates, deletes and resets without changing the sample data', async () => {
     const repository = new MockCafeRepository()
     const originalCount = mockCafes.length
-    const cafe = { ...mockCafes[0], id: 'test-cafe', name: 'Quán kiểm thử' }
+    const cafe = { ...mockCafes[0], id: 'test-cafe', name: 'Test cafe' }
     await repository.createCafe(cafe)
-    expect((await repository.getCafeById(cafe.id))?.name).toBe('Quán kiểm thử')
-    await repository.updateCafe({ ...cafe, name: 'Quán đã sửa' })
-    expect((await repository.getCafeById(cafe.id))?.name).toBe('Quán đã sửa')
+    expect((await repository.getCafeById(cafe.id))?.name).toBe('Test cafe')
+    await repository.updateCafe({ ...cafe, name: 'Edited cafe' })
+    expect((await repository.getCafeById(cafe.id))?.name).toBe('Edited cafe')
     await repository.deleteCafe(cafe.id)
     expect(await repository.getCafeById(cafe.id)).toBeUndefined()
     await repository.resetCafes()
@@ -27,7 +27,7 @@ describe('Cafe repository', () => {
     expect(mockCafes).toHaveLength(originalCount)
   })
 
-  it('fallback dữ liệu hỏng và báo lỗi khi ghi thất bại', async () => {
+  it('ignores broken data and reports failed writes', async () => {
     localStorage.setItem(CAFES_STORAGE_KEY, '{bad json')
     const repository = new MockCafeRepository()
     expect(await repository.getCafes()).toHaveLength(mockCafes.length)
@@ -37,10 +37,10 @@ describe('Cafe repository', () => {
 })
 
 describe('Cafe form validation', () => {
-  it('chặn dữ liệu không hợp lệ và chấp nhận dữ liệu dễ hiểu', () => {
-    const valid: CafeFormValues = { name: 'Quán mới', description: 'Không gian dễ chịu', city: 'Hà Nội', district: 'Ba Đình', address: '1 Phố Mới', latitude: '21.03', longitude: '105.85', rating: '4.5', reviewCount: '10', image: 'https://example.com/cafe.jpg', open: '07:00', close: '22:00', priceRange: '40.000–80.000đ', amenities: ['Wi-Fi'] }
+  it('accepts valid input and flags invalid fields', () => {
+    const valid: CafeFormValues = { name: 'New cafe', description: 'A pleasant space', cityId: 'nairobi', district: 'Westlands', address: '1 New Road', latitude: '-1.26', longitude: '36.81', rating: '4.5', reviewCount: '10', image: 'https://example.com/cafe.jpg', open: '07:00', close: '22:00', priceMin: '250', priceMax: '600', amenities: ['wifi'] }
     expect(validateCafeForm(valid)).toEqual({})
-    expect(validateCafeForm({ ...valid, name: '', latitude: '999', image: 'not-url' })).toMatchObject({ name: expect.any(String), latitude: expect.any(String), image: expect.any(String) })
+    expect(validateCafeForm({ ...valid, name: '', latitude: '999', longitude: '', image: 'not-url', priceMin: '9', priceMax: '5' })).toEqual({ name: true, latitude: true, longitude: true, image: true, priceMax: true })
   })
 })
 
@@ -49,8 +49,8 @@ function DataConsumer() {
   return <><output aria-label="cafe-count">{cafes.length}</output><output aria-label="favorite-list">{favoriteIds.join(',')}</output><button onClick={() => deleteCafe('hn-amber')}>delete</button></>
 }
 
-describe('đồng bộ CafeData và Favorites', () => {
-  it('xóa quán cập nhật state và loại favorite trong cùng tab', async () => {
+describe('cafe data and favorites', () => {
+  it('removes a deleted cafe from favorites', async () => {
     localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(['hn-amber']))
     render(<ToastProvider><CafeDataProvider><FavoritesProvider><DataConsumer /></FavoritesProvider></CafeDataProvider></ToastProvider>)
     await waitFor(() => expect(screen.getByLabelText('cafe-count')).toHaveTextContent(String(mockCafes.length)))
@@ -63,32 +63,32 @@ describe('đồng bộ CafeData và Favorites', () => {
 
 function ConfigConsumer() { const { config } = useWebsiteConfig(); return <output aria-label="site-name">{config.siteName}</output> }
 
-describe('Website Editor và config', () => {
-  it('fallback cấu hình hỏng', () => {
+describe('website editor', () => {
+  it('ignores broken settings', () => {
     localStorage.setItem(WEBSITE_CONFIG_STORAGE_KEY, JSON.stringify({ theme: 'unknown' }))
     expect(readWebsiteConfig()).toEqual(defaultWebsiteConfig)
   })
 
-  it('draft không ảnh hưởng config; Save áp dụng theme và Cancel hoàn tác', async () => {
+  it('applies a draft only after saving and can discard it', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     render(<ToastProvider><WebsiteConfigProvider><AdminEditorPage /><ConfigConsumer /></WebsiteConfigProvider></ToastProvider>)
-    const name = screen.getByLabelText('Tên website')
+    const name = screen.getByLabelText('Website name')
     fireEvent.change(name, { target: { value: 'Coffee Demo' } })
     expect(screen.getByLabelText('site-name')).toHaveTextContent('Coffee Finder')
-    fireEvent.click(screen.getByRole('button', { name: 'Rừng xanh' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Forest' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(screen.getByLabelText('site-name')).toHaveTextContent('Coffee Demo'))
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe('forest'))
-    fireEvent.change(screen.getByLabelText('Tên website'), { target: { value: 'Không lưu' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Hủy thay đổi' }))
-    expect(screen.getByLabelText('Tên website')).toHaveValue('Coffee Demo')
+    fireEvent.change(screen.getByLabelText('Website name'), { target: { value: 'Not saved' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }))
+    expect(screen.getByLabelText('Website name')).toHaveValue('Coffee Demo')
   })
 
-  it('ghi thất bại giữ nguyên config đã lưu', () => {
+  it('keeps the saved settings when writing fails', () => {
     render(<ToastProvider><WebsiteConfigProvider><AdminEditorPage /><ConfigConsumer /></WebsiteConfigProvider></ToastProvider>)
-    fireEvent.change(screen.getByLabelText('Tên website'), { target: { value: 'Không được lưu' } })
+    fireEvent.change(screen.getByLabelText('Website name'), { target: { value: 'Not saved' } })
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(screen.getByLabelText('site-name')).toHaveTextContent('Coffee Finder')
   })
 })
