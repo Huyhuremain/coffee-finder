@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CheckCircle2, Info, X } from 'lucide-react'
 
 type ToastKind = 'success' | 'info'
@@ -9,10 +9,11 @@ const ToastContext = createContext<ToastContextValue | undefined>(undefined)
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
+  const nextId = useRef(0)
 
   const dismiss = useCallback((id: number) => setToasts((current) => current.filter((toast) => toast.id !== id)), [])
   const showToast = useCallback((message: string, kind: ToastKind = 'info') => {
-    const id = Date.now()
+    const id = nextId.current++
     setToasts((current) => [...current.slice(-2), { id, message, kind }])
     window.setTimeout(() => dismiss(id), 3500)
   }, [dismiss])

@@ -1,3 +1,4 @@
-export default function DemoBadge({ className = '' }: { className?: string }) {
-  return <span className={`inline-flex items-center rounded-full border border-coffee-200 bg-cream/95 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-coffee-700 ${className}`}>Dữ liệu minh họa</span>
+export default function DemoBadge({ className = '', dark = false }: { className?: string; dark?: boolean }) {
+  const colors = dark ? 'border-coffee-600 bg-coffee-950/80 text-coffee-100' : 'border-coffee-200 bg-cream/95 text-coffee-700'
+  return <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${colors} ${className}`}>Dữ liệu minh họa</span>
 }

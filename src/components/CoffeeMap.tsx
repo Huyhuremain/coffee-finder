@@ -46,7 +46,7 @@ export default function CoffeeMap({ cafes, userLocation, selectedId, selectedLoc
         {userLocation && <Marker position={[userLocation.latitude, userLocation.longitude]} icon={userIcon}><Popup>Vị trí tham chiếu của bạn</Popup></Marker>}
         {selectedLocation && <Marker position={[selectedLocation.latitude, selectedLocation.longitude]} icon={selectedIcon}><Popup>Vị trí quán đã chọn</Popup></Marker>}
       </MapContainer>
-      <div className="pointer-events-none absolute left-3 top-3 z-[500] flex items-center gap-2 rounded-xl bg-white/95 px-3 py-2 text-xs font-bold text-coffee-800 shadow-md"><MapPin className="h-4 w-4" />{onLocationSelect ? 'Nhấp bản đồ để chọn vị trí' : 'Tọa độ quán là dữ liệu demo'}</div>
+      <div className="pointer-events-none absolute right-3 top-3 z-[500] flex items-center gap-2 rounded-xl bg-white/95 px-3 py-2 text-xs font-bold text-coffee-800 shadow-md"><MapPin className="h-4 w-4" />{onLocationSelect ? 'Nhấp bản đồ để chọn vị trí' : 'Tọa độ quán là dữ liệu demo'}</div>
     </div>
   )
 }

@@ -1,60 +1,75 @@
-# Coffee Finder V1.0
+# Coffee Finder
 
-Coffee Finder là website demo responsive giúp tìm và khám phá 27 quán cà phê **hư cấu** tại Hà Nội, TP. Hồ Chí Minh và Đà Nẵng. Toàn bộ địa điểm, đánh giá, giờ mở cửa và xu hướng đều là dữ liệu minh họa.
+[![CI](https://github.com/Huyhuremain/coffee-finder/actions/workflows/ci.yml/badge.svg)](https://github.com/Huyhuremain/coffee-finder/actions/workflows/ci.yml)
+[![License: AGPL v3+](https://img.shields.io/badge/License-AGPL_v3+-blue.svg)](LICENSE)
 
-## Tính năng
+**English** · [Tiếng Việt](README.vi.md)
 
-- Home với quán gần vị trí tham chiếu, xếp hạng có trọng số và xu hướng 7/30 ngày.
-- Explore với tìm kiếm tiếng Việt không dấu, bộ lọc phối hợp, sắp xếp và chế độ danh sách/bản đồ.
-- Browser Geolocation, tính khoảng cách Haversine hoàn toàn trong trình duyệt.
-- Bản đồ OpenStreetMap với marker quán và vị trí tham chiếu.
-- Trang chi tiết với tiện ích, giờ mở cửa, giá, bản đồ và liên kết tọa độ demo.
-- Favorites lưu trong LocalStorage, đồng bộ trên mọi trang và an toàn trước dữ liệu hỏng.
-- Responsive, keyboard focus, loading/empty/error states và reduced motion.
+An open-source web app for finding coffee shops: search, filter, browse on a map and save favorites.
 
-## Chạy dự án
+> **Status: working frontend demo.** There is no backend yet. The 27 cafes are fictional, changes are stored only in your browser, and the interface is in Vietnamese. The project is open for anyone to fork and continue; see the [roadmap](ROADMAP.md).
 
-Yêu cầu Node.js 20 trở lên.
+![Home page](docs/images/home.png)
+
+<details>
+<summary>More screenshots</summary>
+
+![Explore page with filters](docs/images/explore.png)
+![Cafe details with map](docs/images/cafe.png)
+![Admin dashboard](docs/images/admin.png)
+
+</details>
+
+## Features
+
+- Search by name, district, city or address, with or without Vietnamese accents
+- Filter by city, radius, rating and open now; sort by distance, rating or popularity
+- List and map views (Leaflet + OpenStreetMap)
+- Distance from your location, calculated in the browser; coordinates are never sent to an app server
+- Cafe pages with opening hours, prices, amenities and a map
+- Favorites saved in the browser
+- Demo admin area for editing cafes and site content (development mode only)
+
+## Getting started
+
+You need Node.js 22.22.2+, 24.15+ or 26+.
 
 ```bash
-npm install
+git clone https://github.com/Huyhuremain/coffee-finder.git
+cd coffee-finder
+npm ci
 npm run dev
 ```
 
-Vite mặc định mở tại `http://localhost:5173` (hoặc cổng kế tiếp nếu cổng này đang bận).
+Open <http://localhost:5173>. The admin area is at <http://localhost:5173/admin>. No API keys or environment variables are needed.
 
-## Kiểm tra
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run the tests |
+| `npm run build` | Type-check and build into `dist/` |
+| `npm run preview` | Serve the production build locally |
 
-```bash
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npm run preview
-```
+## Tech stack
 
-## Kiến trúc dữ liệu
+React 19, TypeScript, Vite, Tailwind CSS 3, React Router 7, Leaflet, Vitest and Testing Library.
 
-UI phụ thuộc vào interface `CafeRepository` tại `src/services/CafeRepository.ts`, không import mock data trực tiếp. Bản V1 dùng `MockCafeRepository`. Để nối API thật, tạo `ApiCafeRepository` triển khai cùng interface rồi thay instance được export tại `src/services/MockCafeRepository.ts` (hoặc chuyển sang dependency injection) mà không cần sửa các component.
+## Before you deploy
 
-Mock data cố định nằm trong `src/data/mockCafes.ts`. Các thuật toán tìm kiếm, khoảng cách, bộ lọc và ranking nằm riêng trong `src/utils` để có thể kiểm thử độc lập.
+This demo is not ready for production. If you host it anyway, note that:
 
-## Giới hạn V1.0
+- **The admin area is left out of production builds.** It has no login and only edits data in the current browser.
+- **Your host must serve `index.html` for unknown paths**, otherwise opening `/explore` directly returns a 404.
+- **Map tiles come from the public OpenStreetMap server.** Read its [usage policy](https://operations.osmfoundation.org/policies/tiles/) and switch to another tile provider for anything beyond light use.
+- **Fonts and sample photos load from Google Fonts and Unsplash.**
 
-- Không có backend, tài khoản, database hoặc dữ liệu địa điểm thật.
-- Nền bản đồ cần Internet để tải tile OpenStreetMap; danh sách quán vẫn dùng được nếu tile thất bại.
-- GPS chỉ dùng làm vị trí tham chiếu trong trình duyệt và không được gửi tới server của ứng dụng.
-- Liên kết bản đồ ngoài chỉ mở tọa độ quán mô phỏng.
-- Ảnh demo tải từ Unsplash và có fallback khi ảnh lỗi.
+## Contributing
 
-## Giấy phép
+Contributions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains the code structure and how to connect a real backend, and [ROADMAP.md](ROADMAP.md) lists what needs doing.
+
+## License
 
 Copyright (C) 2026 Coffee Finder contributors.
 
-Coffee Finder là phần mềm tự do, phát hành theo [GNU Affero General Public License phiên bản 3](LICENSE) hoặc (tùy bạn chọn) bất kỳ phiên bản nào mới hơn (`AGPL-3.0-or-later`).
-
-Tóm tắt (không thay thế văn bản giấy phép):
-
-- Bạn được dùng, sửa, deploy và phân phối lại miễn phí, kể cả cho mục đích thương mại.
-- Nếu bạn **sửa mã nguồn** và cho người khác dùng bản đã sửa qua mạng (ví dụ deploy thành website), bạn phải **cung cấp mã nguồn bản đã sửa** cho người dùng đó theo cùng giấy phép (Điều 13).
-- Phần mềm được cung cấp **không kèm bất kỳ bảo hành nào**.
+Licensed under the [GNU Affero General Public License](LICENSE), version 3 or (at your option) any later version. You may use, modify and redistribute it, including commercially. If you let people use a modified version over a network, you must offer them its source code. The software comes with no warranty. This is a summary; the license text is what applies.

@@ -2,6 +2,8 @@
 
 > Cập nhật: 04/12/2026
 
+> **Trạng thái:** đây là bản thiết kế **đề xuất** cho ai muốn phát triển tiếp, không phải cam kết hay lịch phát hành. Danh sách việc đang chờ người làm nằm ở [ROADMAP.md](ROADMAP.md).
+
 **Mục tiêu:** Coffee Finder là một **sản phẩm dùng chung**. Bất kỳ ai, ở bất kỳ quốc gia nào, với bất kỳ ngôn ngữ nào cũng có thể tự deploy một bản của riêng mình, rồi cấu hình tên, thương hiệu, thành phố, ngôn ngữ, tiền tệ và nhà cung cấp dịch vụ **mà không phải sửa code**.
 
 **Mô hình phân phối (đã chốt):** mỗi người deploy chạy **một instance riêng** (single-tenant, tự host). Đây không phải một SaaS nhiều khách hàng dùng chung một hệ thống.
@@ -56,11 +58,10 @@
 | Pháp lý | Không có | **Mẫu** chính sách quyền riêng tư / điều khoản để người deploy tự chỉnh; banner đồng ý cookie bật/tắt được |
 
 ### 1.3 Lỗi trong code cần sửa
-- Toast dùng `Date.now()` làm id: hai toast tạo cùng lúc bị trùng key và đóng cùng nhau.
-- `toggleFavorite` gọi `showToast` bên trong state updater: hiện toast 2 lần ở StrictMode.
+- ~~Toast trùng id và `toggleFavorite` hiện toast 2 lần~~ → đã sửa 12/12/2026.
 - Bộ lọc ở Explore không ghi vào URL, nên không chia sẻ được link và nút Back mất bộ lọc.
 - `CafeDataContext` bỏ qua các hàm tìm kiếm của repository; lỗi tải dữ liệu bị nuốt mất.
-- `react-router-dom` 7.18.4 có 2 CVE mức high, cần nâng lên ≥ 7.18.7.
+- ~~`react-router-dom` 7.18.4 có 2 CVE mức high~~ → đã nâng lên 7.18.7.
 - Bundle 479 KB trong một file, chưa tách code.
 
 ---
@@ -167,8 +168,8 @@ Hosting tĩnh bất kỳ: Cloudflare Pages · Netlify · Vercel · Nginx/Caddy (
 Ước lượng cho 1 lập trình viên toàn thời gian: **khoảng 9–12 tuần**.
 
 ### Giai đoạn 0 — Nền móng (2–3 ngày)
-- [ ] `git init`, GitHub, CI (lint, typecheck, test, build), `.nvmrc` + `engines`.
-- [ ] Nâng `react-router-dom` lên ≥ 7.18.7; sửa lỗi toast và `toggleFavorite`.
+- [x] `git init`, GitHub, CI (lint, typecheck, test, build), `.nvmrc` + `engines`.
+- [x] Nâng `react-router-dom` lên ≥ 7.18.7; sửa lỗi toast và `toggleFavorite`.
 - [ ] Error Boundary; trạng thái lỗi thật khi tải dữ liệu.
 - [ ] Tách bundle bằng `React.lazy`.
 - [ ] Nạp cấu hình lúc chạy (`/config.json`); tile bản đồ cấu hình được.

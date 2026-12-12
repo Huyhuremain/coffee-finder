@@ -60,14 +60,12 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   }, [cafes, loading])
 
   const toggleFavorite = useCallback((id: string, name = 'Quán') => {
-    setFavoriteIds((current) => {
-      const exists = current.includes(id)
-      const next = exists ? current.filter((item) => item !== id) : [...current, id]
-      const persisted = writeFavoriteIds(next)
-      showToast(persisted ? (exists ? `Đã bỏ ${name} khỏi yêu thích` : `Đã lưu ${name} vào yêu thích`) : 'Không thể lưu vào trình duyệt. Thay đổi chỉ có hiệu lực trong phiên này.', persisted ? 'success' : 'info')
-      return next
-    })
-  }, [showToast])
+    const exists = favoriteIds.includes(id)
+    const next = exists ? favoriteIds.filter((item) => item !== id) : [...favoriteIds, id]
+    const persisted = writeFavoriteIds(next)
+    setFavoriteIds(next)
+    showToast(persisted ? (exists ? `Đã bỏ ${name} khỏi yêu thích` : `Đã lưu ${name} vào yêu thích`) : 'Không thể lưu vào trình duyệt. Thay đổi chỉ có hiệu lực trong phiên này.', persisted ? 'success' : 'info')
+  }, [favoriteIds, showToast])
 
   const clearFavorites = useCallback(() => {
     localStorage.removeItem(FAVORITES_STORAGE_KEY)

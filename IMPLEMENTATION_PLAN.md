@@ -1,5 +1,7 @@
 # Coffee Finder V1.0 — Implementation Plan
 
+> Tài liệu lịch sử: kế hoạch ban đầu của bản demo, có thể không còn khớp với code. Xem [CONTRIBUTING.md](CONTRIBUTING.md) và [ROADMAP.md](ROADMAP.md).
+
 ## Mục tiêu
 
 Xây dựng website React responsive giúp người dùng khám phá quán cà phê minh họa tại Hà Nội, TP. Hồ Chí Minh và Đà Nẵng; hỗ trợ tìm kiếm, lọc, định vị, bản đồ, chi tiết quán và danh sách yêu thích lưu trên trình duyệt.

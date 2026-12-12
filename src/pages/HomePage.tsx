@@ -48,7 +48,7 @@ export default function HomePage() {
         <div className="relative overflow-hidden rounded-[2rem] bg-coffee-950 px-5 py-12 text-white shadow-soft sm:px-10 sm:py-16 lg:min-h-[560px] lg:px-16 lg:py-20">
           <div className="absolute inset-0 opacity-30 [background:radial-gradient(circle_at_80%_20%,#bc987a_0,transparent_35%),radial-gradient(circle_at_20%_90%,#536449_0,transparent_30%)]" />
           <div className="relative z-10 max-w-3xl">
-            <DemoBadge className="border-coffee-600 bg-coffee-900/80 text-coffee-200" />
+            <DemoBadge dark />
             <p className="mt-8 flex items-center gap-2 text-sm font-semibold text-coffee-200"><Sparkles className="h-4 w-4" />{config.hero.eyebrow}</p>
             <h1 className="mt-4 font-display text-5xl font-bold leading-[1.05] sm:text-6xl lg:text-7xl">{config.hero.title}</h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-coffee-200 sm:text-lg">{config.hero.description}</p>
